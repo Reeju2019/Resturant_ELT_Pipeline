@@ -41,4 +41,5 @@ data/outputs/*
 # Temporary and test files
 tmp*.py
 test_*.py
+!tests/test_*.py
 *_test.py

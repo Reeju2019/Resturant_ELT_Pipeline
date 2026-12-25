@@ -2,7 +2,7 @@
 
 import os
 from dotenv import load_dotenv
-from dagster import Definitions, load_assets_from_modules
+from dagster import Definitions, in_process_executor, load_assets_from_modules
 
 # Load environment variables
 load_dotenv()
@@ -43,4 +43,6 @@ defs = Definitions(
     jobs=[full_elt_job, bronze_job, silver_job, gold_job],
     schedules=[daily_elt_schedule],
     resources=resources,
+    # DuckDB lets only one process write to its file, so the steps run one after another.
+    executor=in_process_executor,
 )
