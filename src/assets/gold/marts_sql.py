@@ -1,6 +1,10 @@
-"""Gold layer SQL mart assets."""
+"""Gold layer SQL mart assets.
 
-from dagster import asset, AssetExecutionContext, AssetIn
+The SQL reads its tables from DuckDB. `deps` only sets the order: these assets return
+nothing, so there is no value that Dagster could load as an input.
+"""
+
+from dagster import asset, AssetExecutionContext
 from src.resources.warehouse import DuckDBResource
 
 
@@ -12,14 +16,12 @@ def read_sql_file(filename: str) -> str:
 
 @asset(
     group_name="gold",
-    ins={"orders": AssetIn(key="orders"), "items": AssetIn(key="items")},
+    deps=["orders", "items"],
     metadata={"schema": "gold"},
 )
 def fact_orders(
     context: AssetExecutionContext,
     duckdb: DuckDBResource,
-    orders,  # pylint: disable=unused-argument,redefined-outer-name
-    items,  # pylint: disable=unused-argument
 ) -> None:
     """Create fact_orders mart with order totals."""
     sql = read_sql_file("fact_orders.sql")
@@ -35,13 +37,12 @@ def fact_orders(
 
 @asset(
     group_name="gold",
-    ins={"tickets": AssetIn(key="tickets")},
+    deps=["tickets"],
     metadata={"schema": "gold"},
 )
 def tickets_per_order(
     context: AssetExecutionContext,
     duckdb: DuckDBResource,
-    tickets,  # pylint: disable=unused-argument,redefined-outer-name
 ) -> None:
     """Create tickets_per_order mart."""
     sql = read_sql_file("tickets_per_order.sql")
@@ -59,17 +60,12 @@ def tickets_per_order(
 
 @asset(
     group_name="gold",
-    ins={
-        "fact_orders": AssetIn(key="fact_orders"),
-        "tickets_per_order": AssetIn(key="tickets_per_order"),
-    },
+    deps=["fact_orders", "tickets_per_order"],
     metadata={"schema": "gold"},
 )
 def metrics(
     context: AssetExecutionContext,
     duckdb: DuckDBResource,
-    fact_orders,  # pylint: disable=unused-argument,redefined-outer-name
-    tickets_per_order,  # pylint: disable=unused-argument,redefined-outer-name
 ) -> None:
     """Create metrics mart with AOV and ticket metrics."""
     sql = read_sql_file("metrics.sql")

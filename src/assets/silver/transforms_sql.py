@@ -1,6 +1,10 @@
-"""Silver layer SQL transformation assets."""
+"""Silver layer SQL transformation assets.
 
-from dagster import asset, AssetExecutionContext, AssetIn
+The SQL reads its tables from DuckDB. `deps` only sets the order: these assets return
+nothing, so there is no value that Dagster could load as an input.
+"""
+
+from dagster import asset, AssetExecutionContext
 from src.resources.warehouse import DuckDBResource
 
 
@@ -12,13 +16,12 @@ def read_sql_file(filename: str) -> str:
 
 @asset(
     group_name="silver",
-    ins={"raw_customers": AssetIn(key="raw_customers")},
+    deps=["raw_customers"],
     metadata={"schema": "silver"},
 )
 def customers(
     context: AssetExecutionContext,
     duckdb: DuckDBResource,
-    raw_customers,  # pylint: disable=unused-argument
 ) -> None:
     """Transform raw customers to silver layer."""
     sql = read_sql_file("customers.sql")
@@ -34,13 +37,12 @@ def customers(
 
 @asset(
     group_name="silver",
-    ins={"raw_orders": AssetIn(key="raw_orders")},
+    deps=["raw_orders"],
     metadata={"schema": "silver"},
 )
 def orders(
     context: AssetExecutionContext,
     duckdb: DuckDBResource,
-    raw_orders,  # pylint: disable=unused-argument
 ) -> None:
     """Transform raw orders to silver layer."""
     sql = read_sql_file("orders.sql")
@@ -56,13 +58,12 @@ def orders(
 
 @asset(
     group_name="silver",
-    ins={"raw_items": AssetIn(key="raw_items")},
+    deps=["raw_items"],
     metadata={"schema": "silver"},
 )
 def items(
     context: AssetExecutionContext,
     duckdb: DuckDBResource,
-    raw_items,  # pylint: disable=unused-argument
 ) -> None:
     """Transform raw items to silver layer."""
     sql = read_sql_file("items.sql")
@@ -78,13 +79,12 @@ def items(
 
 @asset(
     group_name="silver",
-    ins={"raw_products": AssetIn(key="raw_products")},
+    deps=["raw_products"],
     metadata={"schema": "silver"},
 )
 def products(
     context: AssetExecutionContext,
     duckdb: DuckDBResource,
-    raw_products,  # pylint: disable=unused-argument
 ) -> None:
     """Transform raw products to silver layer."""
     sql = read_sql_file("products.sql")
@@ -100,13 +100,12 @@ def products(
 
 @asset(
     group_name="silver",
-    ins={"raw_stores": AssetIn(key="raw_stores")},
+    deps=["raw_stores"],
     metadata={"schema": "silver"},
 )
 def stores(
     context: AssetExecutionContext,
     duckdb: DuckDBResource,
-    raw_stores,  # pylint: disable=unused-argument
 ) -> None:
     """Transform raw stores to silver layer."""
     sql = read_sql_file("stores.sql")
@@ -122,13 +121,12 @@ def stores(
 
 @asset(
     group_name="silver",
-    ins={"raw_supplies": AssetIn(key="raw_supplies")},
+    deps=["raw_supplies"],
     metadata={"schema": "silver"},
 )
 def supplies(
     context: AssetExecutionContext,
     duckdb: DuckDBResource,
-    raw_supplies,  # pylint: disable=unused-argument
 ) -> None:
     """Transform raw supplies to silver layer."""
     sql = read_sql_file("supplies.sql")
@@ -144,13 +142,12 @@ def supplies(
 
 @asset(
     group_name="silver",
-    ins={"raw_tickets": AssetIn(key="raw_tickets")},
+    deps=["raw_tickets"],
     metadata={"schema": "silver"},
 )
 def tickets(
     context: AssetExecutionContext,
     duckdb: DuckDBResource,
-    raw_tickets,  # pylint: disable=unused-argument
 ) -> None:
     """Transform raw tickets to silver layer."""
     sql = read_sql_file("tickets.sql")

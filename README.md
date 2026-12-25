@@ -155,7 +155,7 @@ This runner executes the complete ELT pipeline:
 - Integrates with Azure Blob Storage
 - Produces identical results to Dagster execution
 
-**Note:** The project includes full Dagster framework code in `src/` directory demonstrating modern data orchestration patterns, though the main runner uses direct execution for reliability.
+**Note:** The project includes full Dagster framework code in `src/` directory and runs the same SQL. To use it, run `dagster dev -f src/repository.py` and start the job `full_elt_pipeline`. The steps run one after another, because DuckDB lets only one process write to its file.
 
 **Expected Output:**
 ```
@@ -328,6 +328,13 @@ python verify_setup.py
 ```bash
 python run_pipeline.py
 ```
+
+### Test the Dagster Job
+```bash
+python -m pytest
+```
+
+This runs all three layers on the CSV files and a few made-up tickets, so it needs no Azure link.
 
 ### Check Data Quality
 ```python
